@@ -2,57 +2,54 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lusaka Nights</title>
+<title>Lusaka Nights - Realistic</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffcc00">
 <style>
 body{background:#0a0a0a;color:white;font-family:sans-serif;text-align:center;margin:0;padding:10px}
-canvas{background:#2d6a2d;border:3px solid #ffcc00;border-radius:12px}
+canvas{background:#1a2f1a;border:3px solid #ffcc00;border-radius:12px}
 button{padding:14px 18px;margin:5px;font-size:20px;border-radius:12px;border:none;background:#ffcc00;font-weight:bold}
 .big{width:92%;padding:18px;font-size:20px;margin:8px}
 .card{background:#222;padding:15px;border-radius:15px;margin:10px}
 </style>
 </head>
 <body>
-<h1>🌙 LUSAKA NIGHTS</h1>
-<p>⭐ Kamwala to Chilenje</p>
+<h1>🌙 LUSAKA NIGHTS - REAL</h1>
+<p>⭐ Kamwala to Chilenje | 11 PM</p>
 <div id="menu" class="card">
-<p><b>STORY:</b><br>You are Gift in Kamwala. It's 11pm.<br>Walk on the roads, pass the houses, collect coins, avoid dogs, get HOME!</p>
+<p><b>STORY:</b><br>You are Gift. Night in Kamwala.<br>Cars are driving, shops are open, dogs are out.<br>Collect coins, avoid dogs AND cars, get HOME!</p>
 <button class="big" onclick="start(1)">🟢 LEVEL 1 - Kamwala</button>
 <button class="big" onclick="start(2)">🟡 LEVEL 2 - Cairo Road</button>
 <button class="big" onclick="start(3)" style="background:#ff4444;color:white">🔴 LEVEL 3 - Chilenje Boss</button>
 </div>
 <div id="gameDiv" style="display:none">
-<div class="card">
-<b id="levelName">LEVEL 1</b><br>
-Coins: <span id="coins">0</span>/<span id="total">5</span> | ❤️ <span id="health">100</span> | ⭐ <span id="score">0</span> | ⏱️ <span id="time">0</span>s
-</div>
+<div class="card"><b id="levelName">LEVEL 1</b><br>Coins: <span id="coins">0</span>/<span id="total">5</span> | ❤️ <span id="health">100</span> | ⭐ <span id="score">0</span> | ⏱️ <span id="time">0</span>s</div>
 <p id="msg"></p>
 <canvas id="game" width="340" height="400"></canvas><br>
-<button onclick="move(-20,0)">⬅️</button>
-<button onclick="move(0,-20)">⬆️</button>
-<button onclick="move(0,20)">⬇️</button>
-<button onclick="move(20,0)">➡️</button><br>
+<button onclick="move(-20,0)">⬅️</button><button onclick="move(0,-20)">⬆️</button><button onclick="move(0,20)">⬇️</button><button onclick="move(20,0)">➡️</button><br>
 <button onclick="location.reload()" style="background:white">🏠 Menu</button>
 <button onclick="nextLevel()" id="nextBtn" style="background:#00ff00;display:none">➡️ Next Level</button>
 </div>
 <script>
 let c=document.getElementById('game'), ctx=c.getContext('2d');
 let x=20,y=350,coins=0,health=100,score=0,over=false,need=5,coinPos=[],dogs=[],energy=[],speed=100,level=1,timer=0,timerInt;
-let houses=[{x:10,y:10,w:60,h:50},{x:100,y:10,w:60,h:50},{x:190,y:70,w:60,h:50},{x:10,y:190,w:60,h:50},{x:100,y:260,w:60,h:50},{x:270,y:190,w:60,h:50},{x:20,y:90,w:50,h:40},{x:260,y:90,w:50,h:40}];
+let cars=[{x:0,y:140,w:45,h:22,color:'#ff3333',dx:3},{x:200,y:320,w:45,h:22,color:'#3366ff',dx:-3},{x:100,y:140,w:45,h:22,color:'#ffff00',dx:4}];
+let houses=[{x:10,y:10,w:60,h:50,label:'HOME'},{x:100,y:10,w:60,h:50,label:'SHOPRITE'},{x:190,y:70,w:60,h:50,label:'MARKET'}];
+let shops=[{x:10,y:190,w:70,h:50,label:'KAMWALA MARKET'},{x:260,y:190,w:70,h:50,label:'AIRTEL'}];
 let levels={
  1:{name:'LEVEL 1 - Kamwala',need:5,coins:[[60,80],[150,200],[250,100],[100,300],[280,280]],dogs:[{x:100,y:150,dx:2,dy:0},{x:220,y:250,dx:-2,dy:0}],speed:100,energy:[[200,320]]},
  2:{name:'LEVEL 2 - Cairo Road',need:8,coins:[[60,80],[150,200],[250,100],[100,300],[280,280],[180,60],[40,180],[300,180]],dogs:[{x:100,y:150,dx:4,dy:2},{x:220,y:250,dx:-4,dy:2},{x:150,y:100,dx:3,dy:-3},{x:80,y:280,dx:-3,dy:-2}],speed:80,energy:[[120,120],[260,320]]},
  3:{name:'LEVEL 3 - Chilenje Boss',need:10,coins:[[60,80],[150,200],[250,100],[100,300],[280,280],[180,60],[40,180],[300,180],[90,60],[200,150]],dogs:[{x:100,y:150,dx:5,dy:2},{x:220,y:250,dx:-5,dy:2},{x:150,y:100,dx:4,dy:-4},{x:80,y:280,dx:-4,dy:-3},{x:170,y:200,dx:5,dy:-2}],speed:60,energy:[[120,120],[260,320],[170,300]]}
 };
-function start(lvl){ level=lvl; let L=levels[lvl]; document.getElementById('menu').style.display='none'; document.getElementById('gameDiv').style.display='block'; document.getElementById('levelName').innerText=L.name; need=L.need; coinPos=L.coins.map(p=>[...p]); dogs=JSON.parse(JSON.stringify(L.dogs)); energy=L.energy.map(p=>[...p]); speed=L.speed; coins=0; health=100; score=0; over=false; x=20; y=350; timer=0; document.getElementById('coins').innerText=0; document.getElementById('total').innerText=need; document.getElementById('health').innerText=100; document.getElementById('score').innerText=0; document.getElementById('msg').innerText='Follow the ROAD! Collect '+need+' coins! Avoid dogs!'; document.getElementById('nextBtn').style.display='none'; clearInterval(timerInt); timerInt=setInterval(()=>{if(!over){timer++; document.getElementById('time').innerText=timer;}},1000); setInterval(()=>{dogs.forEach(d=>{d.x+=d.dx; d.y+=d.dy; if(d.x<0||d.x>310)d.dx*=-1; if(d.y<0||d.y>370)d.dy*=-1;}); if(!over) draw();},speed); draw(); }
+function start(lvl){ level=lvl; let L=levels[lvl]; document.getElementById('menu').style.display='none'; document.getElementById('gameDiv').style.display='block'; document.getElementById('levelName').innerText=L.name; need=L.need; coinPos=L.coins.map(p=>[...p]); dogs=JSON.parse(JSON.stringify(L.dogs)); energy=L.energy.map(p=>[...p]); speed=L.speed; coins=0; health=100; score=0; over=false; x=20; y=350; timer=0; document.getElementById('coins').innerText=0; document.getElementById('total').innerText=need; document.getElementById('health').innerText=100; document.getElementById('score').innerText=0; document.getElementById('msg').innerText='Avoid cars + dogs! Get to HOME!'; document.getElementById('nextBtn').style.display='none'; clearInterval(timerInt); timerInt=setInterval(()=>{if(!over){timer++; document.getElementById('time').innerText=timer;}},1000); setInterval(()=>{dogs.forEach(d=>{d.x+=d.dx; d.y+=d.dy; if(d.x<0||d.x>310)d.dx*=-1; if(d.y<0||d.y>370)d.dy*=-1;}); cars.forEach(car=>{car.x+=car.dx; if(car.x>350)car.x=-50; if(car.x<-60)car.x=350;}); if(!over) draw();},speed); draw(); }
 function nextLevel(){ if(level<3){ start(level+1); } else { location.reload(); } }
-function drawHouse(h, isHome){ ctx.fillStyle=isHome?'#00aa00':'#f5d6a0'; ctx.fillRect(h.x,h.y,h.w,h.h); ctx.fillStyle=isHome?'#006600':'#cc3333'; ctx.beginPath(); ctx.moveTo(h.x-5,h.y); ctx.lineTo(h.x+h.w/2,h.y-20); ctx.lineTo(h.x+h.w+5,h.y); ctx.closePath(); ctx.fill(); ctx.fillStyle='#5a3a1a'; ctx.fillRect(h.x+h.w/2-8,h.y+h.h-22,16,22); ctx.fillStyle='#aaddff'; ctx.fillRect(h.x+6,h.y+10,14,14); }
-function draw(){ ctx.fillStyle='#2d6a2d'; ctx.fillRect(0,0,340,400); ctx.fillStyle='#555555'; ctx.fillRect(80,0,60,400); ctx.fillRect(200,0,60,400); ctx.fillRect(0,130,340,50); ctx.fillRect(0,310,340,50); ctx.fillStyle='white'; for(let i=0;i<400;i+=30) ctx.fillRect(107,i,4,15); for(let i=0;i<400;i+=30) ctx.fillRect(227,i,4,15); for(let i=0;i<340;i+=30) ctx.fillRect(i,152,15,4); for(let i=0;i<340;i+=30) ctx.fillRect(i,332,15,4); houses.forEach(h=>drawHouse(h,false)); drawHouse({x:275,y:5,w:55,h:45}, true); ctx.fillStyle='white'; ctx.font='bold 13px sans-serif'; ctx.fillText('HOME',278,65); ctx.fillStyle='yellow'; coinPos.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],10,0,7);ctx.fill();}); ctx.font='20px sans-serif'; energy.forEach(p=>ctx.fillText('⚡',p[0],p[1])); ctx.font='25px sans-serif'; dogs.forEach(d=>ctx.fillText('🐕',d.x,d.y)); ctx.fillText('🧍',x,y); }
-function move(dx,dy){ if(over) return; x+=dx; y+=dy; if(x<0)x=0; if(x>320)x=320; if(y<0)y=0; if(y>380)y=380; coinPos=coinPos.filter(p=>{ if(Math.abs(p[0]-x)<25 && Math.abs(p[1]-y)<25){coins++; score+=100; document.getElementById('coins').innerText=coins; document.getElementById('score').innerText=score; return false;} return true; }); energy=energy.filter(p=>{ if(Math.abs(p[0]-x)<25 && Math.abs(p[1]-y)<25){health=100; score+=50; document.getElementById('health').innerText=health; document.getElementById('score').innerText=score; document.getElementById('msg').innerText='⚡ ENERGY! Health 100!'; return false;} return true; }); dogs.forEach(d=>{ if(Math.abs(d.x-x)<25 && Math.abs(d.y-y)<25){health-=20; document.getElementById('health').innerText=health; x=20;y=350; document.getElementById('msg').innerText='Ouch! Dog bit you! -20!';} }); if(coins>=need && x>260 && y<60){ over=true; score+=500; document.getElementById('score').innerText=score; if(level<3){ document.getElementById('msg').innerText='🎉 LEVEL '+level+' CLEARED! Score: '+score+' Tap Next Level!'; document.getElementById('nextBtn').style.display='inline-block'; } else{ document.getElementById('msg').innerText='🏆 YOU BEAT THE WHOLE GAME! Final Score: '+score+' in '+timer+'s! LEGEND!'; } } if(health<=0){ over=true; document.getElementById('msg').innerText='GAME OVER! Dogs got you! 😭 Tap Menu to try again!'; } draw(); }
+function drawPerson(px,py){ ctx.fillStyle='#ffcc99'; ctx.beginPath(); ctx.arc(px+7,py-12,7,0,7); ctx.fill(); ctx.fillStyle='#111'; ctx.fillRect(px+1,py-19,12,4); ctx.fillStyle='#ffcc00'; ctx.fillRect(px+1,py-5,13,14); ctx.fillStyle='#2222aa'; ctx.fillRect(px+1,py+9,5,10); ctx.fillRect(px+9,py+9,5,10); }
+function drawDog(dx,dy){ ctx.fillStyle='#8b5a2b'; ctx.fillRect(dx,dy,18,10); ctx.fillRect(dx+14,dy-6,6,6); ctx.fillStyle='#000'; ctx.fillRect(dx+16,dy-4,2,2); ctx.fillStyle='#8b5a2b'; ctx.fillRect(dx,dy+10,3,6); ctx.fillRect(dx+12,dy+10,3,6); }
+function drawCar(car){ ctx.fillStyle=car.color; ctx.fillRect(car.x,car.y,car.w,car.h); ctx.fillStyle='#222'; ctx.fillRect(car.x+8,car.y-8,20,8); ctx.fillStyle='black'; ctx.beginPath(); ctx.arc(car.x+10,car.y+car.h,5,0,7); ctx.arc(car.x+35,car.y+car.h,5,0,7); ctx.fill(); ctx.fillStyle='#ffffaa'; ctx.fillRect(car.x+car.w-4,car.y+4,4,4); }
+function drawHouse(h,isHome){ ctx.fillStyle=isHome?'#2e8b57':'#f5d6a0'; ctx.fillRect(h.x,h.y,h.w,h.h); ctx.fillStyle='#cc3333'; ctx.beginPath(); ctx.moveTo(h.x-5,h.y); ctx.lineTo(h.x+h.w/2,h.y-18); ctx.lineTo(h.x+h.w+5,h.y); ctx.closePath(); ctx.fill(); ctx.fillStyle='#5a3a1a'; ctx.fillRect(h.x+h.w/2-7,h.y+h.h-20,14,20); ctx.fillStyle='#ffee88'; ctx.fillRect(h.x+5,h.y+12,14,12); ctx.fillStyle='white'; ctx.font='bold 9px sans-serif'; ctx.fillText(h.label,h.x+2,h.y+h.h+12); }
+function draw(){ ctx.fillStyle='#0a1a2a'; ctx.fillRect(0,0,340,40); ctx.fillStyle='#ffdd88'; ctx.beginPath(); ctx.arc(300,20,14,0,7); ctx.fill(); ctx.fillStyle='#2d6a2d'; ctx.fillRect(0,40,340,360); ctx.fillStyle='#444'; ctx.fillRect(80,0,60,400); ctx.fillRect(200,0,60,400); ctx.fillRect(0,130,340,50); ctx.fillRect(0,310,340,50); ctx.fillStyle='white'; for(let i=0;i<400;i+=30) ctx.fillRect(107,i,4,15); for(let i=0;i<400;i+=30) ctx.fillRect(227,i,4,15); for(let i=0;i<340;i+=30) ctx.fillRect(i,152,15,4); for(let i=0;i<340;i+=30) ctx.fillRect(i,332,15,4); for(let lx of [70,190,260]){ ctx.fillStyle='#333'; ctx.fillRect(lx,100,3,30); ctx.fillStyle='#ffdd00'; ctx.beginPath(); ctx.arc(lx+1,100,6,0,7); ctx.fill(); } houses.forEach(h=>drawHouse(h,false)); shops.forEach(s=>{ ctx.fillStyle='#fff'; ctx.fillRect(s.x,s.y,s.w,s.h); ctx.fillStyle='#0066cc'; ctx.fillRect(s.x,s.y,s.w,15); ctx.fillStyle='white'; ctx.font='bold 8px sans-serif'; ctx.fillText(s.label,s.x+2,s.y+11); ctx.fillStyle='#333'; ctx.fillRect(s.x+20,s.y+25,25,25); }); drawHouse({x:275,y:5,w:55,h:45,label:'HOME'},true); ctx.fillStyle='yellow'; coinPos.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],10,0,7);ctx.fill(); ctx.fillStyle='#000'; ctx.font='bold 11px sans-serif'; ctx.fillText('K',p[0]-3,p[1]+4); ctx.fillStyle='yellow';}); ctx.font='20px sans-serif'; energy.forEach(p=>ctx.fillText('⚡',p[0],p[1])); cars.forEach(drawCar); dogs.forEach(d=>drawDog(d.x,d.y)); drawPerson(x,y); }
+function move(dx,dy){ if(over) return; x+=dx; y+=dy; if(x<0)x=0; if(x>320)x=320; if(y<0)y=0; if(y>380)y=380; coinPos=coinPos.filter(p=>{ if(Math.abs(p[0]-x)<25 && Math.abs(p[1]-y)<25){coins++; score+=100; document.getElementById('coins').innerText=coins; document.getElementById('score').innerText=score; return false;} return true; }); energy=energy.filter(p=>{ if(Math.abs(p[0]-x)<25 && Math.abs(p[1]-y)<25){health=100; score+=50; document.getElementById('health').innerText=health; document.getElementById('score').innerText=score; document.getElementById('msg').innerText='⚡ ENERGY! Health 100!'; return false;} return true; }); dogs.forEach(d=>{ if(Math.abs(d.x-x)<25 && Math.abs(d.y-y)<25){health-=20; document.getElementById('health').innerText=health; x=20;y=350; document.getElementById('msg').innerText='Ouch! Dog bit you! -20!';} }); cars.forEach(car=>{ if(Math.abs(car.x+20-x)<30 && Math.abs(car.y-y)<22){health-=30; document.getElementById('health').innerText=health; x=20;y=350; document.getElementById('msg').innerText='🚗 CAR HIT YOU! -30! Watch the road!';} }); if(coins>=need && x>260 && y<60){ over=true; score+=500; document.getElementById('score').innerText=score; if(level<3){ document.getElementById('msg').innerText='🎉 LEVEL '+level+' CLEARED! Score: '+score+' Tap Next Level!'; document.getElementById('nextBtn').style.display='inline-block'; } else{ document.getElementById('msg').innerText='🏆 YOU BEAT THE WHOLE GAME! Final Score: '+score+' in '+timer+'s! LEGEND!'; } } if(health<=0){ over=true; document.getElementById('msg').innerText='GAME OVER! 😭 Tap Menu to try again!'; } draw(); }
 </script>
-<script>
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
-</script>
+<script>if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }</script>
 </body>
 </html>
