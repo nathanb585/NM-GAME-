@@ -1,13 +1,13 @@
 {
-  "name": "Lusaka Nights",
-  "short_name": "Lusaka Nights",
-  "start_url": "./index.html?v=3",
+  "name": "NM GAME - Solwezi Run",
+  "short_name": "NM GAME",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0a0a0a",
+  "background_color": "#111111",
   "theme_color": "#ffcc00",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/744/744502.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/808/808439.png",
       "sizes": "512x512",
       "type": "image/png"
     }
