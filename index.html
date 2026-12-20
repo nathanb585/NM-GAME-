@@ -2,45 +2,57 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lusaka Nights</title>
+<title>Lusaka Nights - Real Game</title>
 <style>
-body{background:#111;color:white;font-family:sans-serif;text-align:center;padding:20px}
-button{padding:15px;margin:10px;width:90%;font-size:18px;border-radius:10px;border:none;background:#ffcc00;font-weight:bold}
-.card{background:#222;padding:20px;border-radius:15px}
+body{background:#111;color:white;font-family:sans-serif;text-align:center;margin:0;padding:10px}
+canvas{background:#222;border:3px solid #ffcc00;border-radius:10px}
+button{padding:15px 20px;margin:5px;font-size:20px;border-radius:10px;border:none;background:#ffcc00;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="card">
 <h1>🌙 LUSAKA NIGHTS</h1>
-<p>Money: K<span id="money">50</span> | Health: <span id="health">100</span></p>
-<p id="story">You are in Kamwala. It's 11pm. You need to get home to Chilenje. A bus is leaving! What do you do?</p>
-<button onclick="choose(1)">🚌 Jump on bus (K20)</button>
-<button onclick="choose(2)">🚗 Go with stranger (K40)</button>
-<button onclick="choose(3)">🚶 Walk home (Free, risky)</button>
-<p id="result"></p>
-</div>
+<p>Coins: <span id="coins">0</span>/5 | Health: <span id="health">100</span></p>
+<p id="msg">Get to HOME 🏠! Collect 5 coins. Avoid dogs 🐕!</p>
+<canvas id="game" width="340" height="400"></canvas><br>
+<button onclick="move(-20,0)">⬅️</button>
+<button onclick="move(0,-20)">⬆️</button>
+<button onclick="move(0,20)">⬇️</button>
+<button onclick="move(20,0)">➡️</button><br>
+<button onclick="location.reload()" style="background:white">🔄 Play Again</button>
 <script>
-let money=50, health=100, level=1;
-function choose(c){
-  if(level==1){
-    if(c==1){money-=20; document.getElementById('result').innerText="You are on the bus. Safe!";}
-    if(c==2){money-=40; health-=20; document.getElementById('result').innerText="Stranger drops you far! You run!";}
-    if(c==3){health-=30; document.getElementById('result').innerText="Dogs chase you! You run fast!";}
-    level=2;
-    document.getElementById('story').innerText="LEVEL 2: Cairo Road. A guy blocks you: 'Boss, give me K10 or else!' What do you do?";
-    document.querySelectorAll('button')[0].innerText="💰 Give him K10";
-    document.querySelectorAll('button')[1].innerText="🏃 Run away";
-    document.querySelectorAll('button')[2].innerText="🥊 Fight him";
-  } else {
-    if(c==1){money-=10; document.getElementById('result').innerText="You give K10. He lets you pass.";}
-    if(c==2){health-=10; document.getElementById('result').innerText="You run! You escape but tired.";}
-    if(c==3){health-=50; document.getElementById('result').innerText="You fight! You win but hurt.";}
-    document.getElementById('story').innerText="You reached Chilenje! GAME OVER - You Win! 🎉";
-    document.querySelectorAll('button').forEach(b=>b.style.display='none');
-  }
-  document.getElementById('money').innerText=money;
-  document.getElementById('health').innerText=health;
+let c=document.getElementById('game'), ctx=c.getContext('2d');
+let x=20,y=350,coins=0,health=100,over=false;
+let coinPos=[[60,80],[150,200],[250,100],[100,300],[280,280]];
+let dogs=[{x:100,y:150,dx:2},{x:220,y:250,dx:-2}];
+function draw(){
+ ctx.clearRect(0,0,340,400);
+ ctx.fillStyle='#00ff00'; ctx.fillRect(280,10,50,40); ctx.fillStyle='white'; ctx.font='20px sans-serif'; ctx.fillText('🏠',285,40);
+ ctx.fillStyle='yellow';
+ coinPos.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],10,0,7);ctx.fill();});
+ ctx.font='25px sans-serif';
+ dogs.forEach(d=>ctx.fillText('🐕',d.x,d.y));
+ ctx.fillText('🧍',x,y);
 }
+function move(dx,dy){
+ if(over) return;
+ x+=dx; y+=dy;
+ if(x<0)x=0; if(x>320)x=320; if(y<0)y=0; if(y>380)y=380;
+ coinPos=coinPos.filter(p=>{
+   if(Math.abs(p[0]-x)<25 && Math.abs(p[1]-y)<25){coins++; document.getElementById('coins').innerText=coins; return false;}
+   return true;
+ });
+ dogs.forEach(d=>{
+   if(Math.abs(d.x-x)<25 && Math.abs(d.y-y)<25){health-=20; document.getElementById('health').innerText=health; x=20;y=350;}
+ });
+ if(coins>=5 && x>260 && y<60){document.getElementById('msg').innerText='YOU REACHED HOME! YOU WIN! 🎉'; over=true;}
+ if(health<=0){document.getElementById('msg').innerText='GAME OVER! Dogs got you! 😭'; over=true;}
+ draw();
+}
+setInterval(()=>{
+ dogs.forEach(d=>{d.x+=d.dx; if(d.x<0||d.x>310)d.dx*=-1;});
+ if(!over) draw();
+},100);
+draw();
 </script>
 </body>
 </html>
