@@ -1,0 +1,15 @@
+{
+  "name": "Lusaka Nights",
+  "short_name": "Lusaka Nights",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#ffcc00",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/744/744502.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
