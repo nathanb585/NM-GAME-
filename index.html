@@ -3,6 +3,12 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>NM GAME - Solwezi Run</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffcc00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/808/808439.png">
 <style>
 body{margin:0;background:#111;color:white;font-family:sans-serif;text-align:center;overflow:hidden;touch-action:none}
 #game{width:100%;height:88vh;background:linear-gradient(#87CEEB,#FFD700);position:relative;overflow:hidden}
@@ -12,6 +18,7 @@ body{margin:0;background:#111;color:white;font-family:sans-serif;text-align:cent
 .coin{position:absolute;width:30px;height:30px;font-size:26px}
 #score{font-size:20px;padding:10px}
 #startScreen{position:absolute;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;padding:20px}
+#installBtn{display:none;background:#ffcc00;color:black;padding:12px 20px;border-radius:10px;font-weight:bold;margin-top:15px}
 </style>
 </head>
 <body>
@@ -25,10 +32,15 @@ body{margin:0;background:#111;color:white;font-family:sans-serif;text-align:cent
 <p>By Nathan Benwa</p>
 <p style="font-size:19px;line-height:1.7">👈 👉 <b>Swipe Left / Right</b> to Dodge<br>👆 <b>Swipe Up</b> to Jump<br>👇 <b>Swipe Down</b> to Slide<br><br>Collect Kwacha! Dodge taxis & dogs!</p>
 <h2 style="color:#ffcc00">👆 TAP ANYWHERE TO PLAY</h2>
+<button id="installBtn" onclick="event.stopPropagation();installApp()">📲 INSTALL APP</button>
 </div>
 </div>
 <p style="margin:5px;color:#aaa">No buttons - Just SWIPE!</p>
 <script>
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block'});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null})}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 let lane=1,coins=0,dist=0,playing=false,jumping=false,sliding=false,objs=[],best=localStorage.getItem('nm_best')||0;
 document.getElementById('best').innerText=best;
 let startX=0,startY=0;
