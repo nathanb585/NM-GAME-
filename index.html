@@ -5,13 +5,12 @@
 <title>NM GAME - Solwezi Run</title>
 <style>
 body{margin:0;background:#111;color:white;font-family:sans-serif;text-align:center;overflow:hidden;touch-action:none}
-#game{width:100%;height:85vh;background:linear-gradient(#87CEEB,#FFD700);position:relative;overflow:hidden}
+#game{width:100%;height:88vh;background:linear-gradient(#87CEEB,#FFD700);position:relative;overflow:hidden}
 .lane{position:absolute;top:0;bottom:0;width:33.3%;border-left:2px dashed rgba(255,255,255,.4)}
 #player{position:absolute;bottom:60px;width:50px;height:70px;background:#ffcc00;border-radius:12px;left:calc(50% - 25px);font-size:35px;display:flex;align-items:center;justify-content:center;transition:left .15s, bottom .2s;z-index:5}
 .obj{position:absolute;width:50px;height:60px;font-size:38px;display:flex;align-items:center;justify-content:center}
 .coin{position:absolute;width:30px;height:30px;font-size:26px}
 #score{font-size:20px;padding:10px}
-button{padding:14px 22px;font-size:18px;border:none;border-radius:10px;background:#ffcc00;font-weight:bold;margin:5px}
 #startScreen{position:absolute;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;padding:20px}
 </style>
 </head>
@@ -20,12 +19,12 @@ button{padding:14px 22px;font-size:18px;border:none;border-radius:10px;backgroun
 <div id="game">
 <div class="lane" style="left:0"></div><div class="lane" style="left:33.3%"></div><div class="lane" style="left:66.6%"></div>
 <div id="player">🏃</div>
-<div id="startScreen">
+<div id="startScreen" onclick="startGame()">
 <h1 style="font-size:44px;margin:0">NM GAME</h1>
 <h3>SOLWEZI RUN 🇿🇲</h3>
 <p>By Nathan Benwa</p>
-<p style="font-size:18px;line-height:1.6">👈 👉 <b>Swipe Left / Right</b> to Dodge<br>👆 <b>Swipe Up</b> to Jump<br>👇 <b>Swipe Down</b> to Slide<br><br>Collect Kwacha! Dodge taxis & dogs!</p>
-<button onclick="startGame()">▶️ TAP TO PLAY</button>
+<p style="font-size:19px;line-height:1.7">👈 👉 <b>Swipe Left / Right</b> to Dodge<br>👆 <b>Swipe Up</b> to Jump<br>👇 <b>Swipe Down</b> to Slide<br><br>Collect Kwacha! Dodge taxis & dogs!</p>
+<h2 style="color:#ffcc00">👆 TAP ANYWHERE TO PLAY</h2>
 </div>
 </div>
 <p style="margin:5px;color:#aaa">No buttons - Just SWIPE!</p>
@@ -49,7 +48,7 @@ if(dist%20===0)document.getElementById('score').innerHTML=`🪙 Coins: ${coins} 
 let speed=3+dist/800;
 objs.forEach((o,i)=>{let top=parseFloat(o.style.top)+speed;o.style.top=top+'px';
 let oLane=parseInt(o.dataset.lane);
-if(top>window.innerHeight*0.85-140 && top<window.innerHeight*0.85-60 && oLane===lane){
+if(top>window.innerHeight*0.88-140 && top<window.innerHeight*0.88-60 && oLane===lane){
 if(o.className==='coin'){coins++;o.remove();objs.splice(i,1)}
 else if(!(jumping&&o.innerText!=='🚧') && !(sliding&&o.innerText==='🚧')){gameOver();return}
 }
