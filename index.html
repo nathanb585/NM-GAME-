@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lusaka Nights</title>
+<style>
+body{background:#111;color:white;font-family:sans-serif;text-align:center;padding:20px}
+button{padding:15px;margin:10px;width:90%;font-size:18px;border-radius:10px;border:none;background:#ffcc00;font-weight:bold}
+.card{background:#222;padding:20px;border-radius:15px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🌙 LUSAKA NIGHTS</h1>
+<p>Money: K<span id="money">50</span> | Health: <span id="health">100</span></p>
+<p id="story">You are in Kamwala. It's 11pm. You need to get home to Chilenje. A bus is leaving! What do you do?</p>
+<button onclick="choose(1)">🚌 Jump on bus (K20)</button>
+<button onclick="choose(2)">🚗 Go with stranger (K40)</button>
+<button onclick="choose(3)">🚶 Walk home (Free, risky)</button>
+<p id="result"></p>
+</div>
+<script>
+let money=50, health=100, level=1;
+function choose(c){
+  if(level==1){
+    if(c==1){money-=20; document.getElementById('result').innerText="You are on the bus. Safe!";}
+    if(c==2){money-=40; health-=20; document.getElementById('result').innerText="Stranger drops you far! You run!";}
+    if(c==3){health-=30; document.getElementById('result').innerText="Dogs chase you! You run fast!";}
+    level=2;
+    document.getElementById('story').innerText="LEVEL 2: Cairo Road. A guy blocks you: 'Boss, give me K10 or else!' What do you do?";
+    document.querySelectorAll('button')[0].innerText="💰 Give him K10";
+    document.querySelectorAll('button')[1].innerText="🏃 Run away";
+    document.querySelectorAll('button')[2].innerText="🥊 Fight him";
+  } else {
+    if(c==1){money-=10; document.getElementById('result').innerText="You give K10. He lets you pass.";}
+    if(c==2){health-=10; document.getElementById('result').innerText="You run! You escape but tired.";}
+    if(c==3){health-=50; document.getElementById('result').innerText="You fight! You win but hurt.";}
+    document.getElementById('story').innerText="You reached Chilenje! GAME OVER - You Win! 🎉";
+    document.querySelectorAll('button').forEach(b=>b.style.display='none');
+  }
+  document.getElementById('money').innerText=money;
+  document.getElementById('health').innerText=health;
+}
+</script>
+</body>
+</html>
