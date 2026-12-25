@@ -1,2 +1,2 @@
-# lusaka-night-game-
-My Lusaka game 
+# NM-game-
+My NM game 
